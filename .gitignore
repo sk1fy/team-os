@@ -26,3 +26,7 @@ npm-debug.log*
 playwright-report/
 test-results/
 blob-report/
+
+# Local credentials and exported seed data
+/.env
+/.seed/
