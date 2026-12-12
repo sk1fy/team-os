@@ -22,13 +22,20 @@ npm run format     # Prettier
 
 ## Мок-API и переход на реальный бэкенд
 
-По умолчанию приложение работает **без бэкенда**: `src/api/fixtures.ts` — in-memory «база», `mockRequest()` в `src/api/client.ts` симулирует задержку 300–500 мс и 5% случайных ошибок. Перезагрузка страницы сбрасывает данные.
+Для модулей с локальными данными доступен режим без сервера. В нём `src/api/fixtures.ts` — in-memory «база», `mockRequest()` в `src/api/client.ts` симулирует задержку 300–500 мс и 5% случайных ошибок. Перезагрузка страницы сбрасывает данные.
 
-Каждый модуль можно по отдельности переключить на реальный HTTP-бэкенд через переменные окружения (см. `.env.example`):
+Флаги `VITE_API_MODE_*` переключают только поддерживающие их клиенты.
+Основной экран контроля активности, распределение сделок и подключённый
+«Контроль задач» обращаются к HTTP API
+даже при выборе локальных данных в других разделах.
+`VITE_API_MODE_DISTRIBUTION` управляет старым `distributionApi`.
+Экран `/distribution` использует `distributionRuntimeApi`.
+Для автономной проверки
+используйте браузерные тесты с перехватом запросов. Пример из `.env.example`
 
 ```sh
 VITE_API_URL=http://localhost:8080/api/v1
-VITE_API_MODE_AUTH=http        # auth | org | kb | tasks | academy | notifications | schedule | distribution
+VITE_API_MODE_AUTH=http        # auth | org | kb | tasks | academy | notifications | schedule
 ```
 
 Сигнатуры функций в `src/api/index.ts` — контракт с бэкендом: HTTP-реализации в `src/api/http.ts` повторяют их один в один.
@@ -52,9 +59,11 @@ VITE_ACADEMY_V2=true
 
 ### Текущие интеграции Rakurs
 
-Разделы «Контроль активности» и «Автопоиск дубликатов» временно обращаются напрямую к
-действующим сервисам Rakurs. URL задаются через `VITE_RAKURS_ACTIVITY_API_URL`,
-`VITE_RAKURS_DUPLICATES_API_URL` и `VITE_RAKURS_ACCOUNT_API_URL`. Идентификатор amoCRM берётся
+Основной экран `/activity-control` использует TeamOS API
+(`src/api/activityControl.ts`). Прямой клиент SSD доступен по
+`/legacy/ssd-activity`. Для прежней интеграции и автопоиска дубликатов
+используются `VITE_RAKURS_ACTIVITY_API_URL`, `VITE_RAKURS_DUPLICATES_API_URL`
+и `VITE_RAKURS_ACCOUNT_API_URL`. Идентификатор amoCRM берётся
 из профиля компании (`amoAccountId`) после привязки одноразового registration-токена; тестовые
 значения из старых виджетов не используются.
 
